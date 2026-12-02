@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<!-- Copyright 2026 enric_talens. SPDX-License-Identifier: Apache-2.0
+     Sensors, poses relative to base_link as in the original robots/rb1_base.urdf.xacro.
+     The ROS 2 drivers use these frames: urg_node -> front_laser_link, mavros -> imu_link,
+     openni2_camera -> front_camera_rgb_optical_frame and front_camera_depth_optical_frame (its
+     frame id parameters, rb1_bringup/config/astra.yaml; the driver publishes no TF).
+     The laser is mounted upside down (rpy 0 pi pi), as the original; its mesh offset is the
+     original one (z -0.05 in the sensor frame). The camera mesh offset (0, -0.0125, -0.015) is
+     the original astra RGB-to-body offset. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="rb1_sensors">
+    <!-- Hokuyo UST-20LX -->
+    <joint name="front_laser_joint" type="fixed">
+      <origin xyz="0.210 0.0 0.159" rpy="0 ${pi} ${pi}"/>
+      <parent link="base_link"/>
+      <child link="front_laser_link"/>
+    </joint>
+    <link name="front_laser_link">
+      <visual>
+        <origin xyz="0 0 -0.05" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://rb1_course_description/meshes/sensors/hokuyo_ust_20lx.dae"/>
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="0 0 -0.05" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.010 0.010 0.010"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="1e-5"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+      </inertial>
+    </link>
+
+    <!-- Orbbec Astra -->
+    <joint name="front_camera_joint" type="fixed">
+      <origin xyz="0.234 0.0125 0.107" rpy="0 0 0"/>
+      <parent link="base_link"/>
+      <child link="front_camera_link"/>
+    </joint>
+    <link name="front_camera_link">
+      <visual>
+        <origin xyz="0 -0.0125 -0.015" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://rb1_course_description/meshes/sensors/orbbec_astra.dae"/>
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="0 -0.0125 -0.015" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://rb1_course_description/meshes/sensors/orbbec_astra.dae"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="0.564"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="0.003881243" ixy="0.0" ixz="0.0" iyy="0.000498940" iyz="0.0" izz="0.003879257"/>
+      </inertial>
+    </link>
+
+    <!-- Astra optical frames (REP 103: z forward, x right, y down). front_camera_link is the
+         RGB camera; the depth (IR) camera is 0.025 m to its left, the RGB-to-depth offset of
+         openni2_camera's own tfs.launch.py. TODO(Plan 5): check against the real camera. -->
+    <joint name="front_camera_rgb_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+      <parent link="front_camera_link"/>
+      <child link="front_camera_rgb_optical_frame"/>
+    </joint>
+    <link name="front_camera_rgb_optical_frame"/>
+    <joint name="front_camera_depth_optical_joint" type="fixed">
+      <origin xyz="0 0.025 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+      <parent link="front_camera_link"/>
+      <child link="front_camera_depth_optical_frame"/>
+    </joint>
+    <link name="front_camera_depth_optical_frame"/>
+
+    <!-- IMU (Pixhawk) -->
+    <joint name="imu_joint" type="fixed">
+      <origin xyz="0.002 0.053 0.1485" rpy="0 0 0"/>
+      <parent link="base_link"/>
+      <child link="imu_link"/>
+    </joint>
+    <link name="imu_link">
+      <inertial>
+        <mass value="0.001"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.000001" iyz="0" izz="0.0001"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.001 0.001 0.001"/>
+        </geometry>
+      </visual>
+    </link>
+  </xacro:macro>
+</robot>

@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!-- SPDX-License-Identifier: Apache-2.0
+     Body of the Robotnik RB-1 base: chassis, two driven wheels, three omni wheels and the
+     sensor links (front laser, front camera, IMU). Ported from rb1_base_description (ROS 1).
+     It has NO <ros2_control> block: writing it is milestone H2 of the course.
+
+     Usage, inside your own robot:
+       <xacro:include filename="$(find rb1_course_description)/urdf/rb1_body.xacro"/>
+       <xacro:rb1_body/>
+     Frames: base_footprint (on the floor, the robot frame) -> base_link -> ...
+     Driven joints: left_wheel_joint, right_wheel_joint (continuous). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find rb1_course_description)/urdf/rb1_base.xacro"/>
+  <xacro:include filename="$(find rb1_course_description)/urdf/rb1_wheels.xacro"/>
+  <xacro:include filename="$(find rb1_course_description)/urdf/rb1_sensors.xacro"/>
+
+  <xacro:macro name="rb1_body">
+    <!-- Driven wheels: 0.218 m to each side of the centre, axle 0.0512 m above the floor. -->
+    <xacro:property name="wheel_offset_y" value="0.218"/>
+    <xacro:property name="wheel_offset_z" value="0.0512"/>
+
+    <xacro:rb1_base wheel_radius="0.076" wheel_offset_z="${wheel_offset_z}"/>
+
+    <xacro:rubber_wheel name="left" reflect="1" y="${wheel_offset_y}" z="${wheel_offset_z}"/>
+    <xacro:rubber_wheel name="right" reflect="-1" y="-${wheel_offset_y}" z="${wheel_offset_z}"/>
+
+    <xacro:omni_wheel name="omni_back" x="-0.195" y="0.0" z="0.0270"/>
+    <xacro:omni_wheel name="omni_front_left" x="0.132" y="0.1535" z="0.0270"/>
+    <xacro:omni_wheel name="omni_front_right" x="0.132" y="-0.1535" z="0.0270"/>
+
+    <xacro:rb1_sensors/>
+  </xacro:macro>
+</robot>

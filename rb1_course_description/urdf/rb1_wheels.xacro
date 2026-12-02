@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<!-- Copyright 2026 enric_talens. SPDX-License-Identifier: Apache-2.0
+     Drive wheels (continuous, axis y) and the three caster omni wheels (fixed, visual/collision
+     only: robot_state_publisher needs no joint state for them). Values from rubber_wheel.urdf.xacro
+     and omni_wheel.urdf.xacro; the omni wheel mass is the original omni_wheel_mass (the original
+     file referenced an undefined wheel_mass). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="wheel_radius" value="0.076"/>
+  <xacro:property name="wheel_height" value="0.025"/>
+  <xacro:property name="wheel_mass" value="1.0"/>
+  <xacro:property name="omni_wheel_radius" value="0.051"/>
+  <xacro:property name="omni_wheel_height" value="0.040"/>
+  <xacro:property name="omni_wheel_mass" value="0.3"/>
+
+  <xacro:macro name="cylinder_inertia" params="m r h">
+    <inertia ixx="${m*(3*r*r+h*h)/12}" ixy="0" ixz="0"
+             iyy="${m*(3*r*r+h*h)/12}" iyz="0"
+             izz="${m*r*r/2}"/>
+  </xacro:macro>
+
+  <xacro:macro name="rubber_wheel" params="name reflect y z">
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel_link"/>
+      <origin xyz="0 ${y} ${z}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="100" velocity="100"/>
+    </joint>
+    <link name="${name}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://rb1_course_description/meshes/wheels/rb1v3_rubberwheel_6inch.dae"/>
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder length="${wheel_height}" radius="${wheel_radius}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="${wheel_mass}"/>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <xacro:cylinder_inertia m="${wheel_mass}" r="${wheel_radius}" h="${wheel_height}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="omni_wheel" params="name x y z">
+    <joint name="${name}_wheel_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_wheel_link"/>
+      <origin xyz="${x} ${y} ${z}" rpy="0 0 0"/>
+    </joint>
+    <link name="${name}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://rb1_course_description/meshes/wheels/rb1v3_omniwheel.dae"/>
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder length="0.03" radius="${omni_wheel_radius}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="${omni_wheel_mass}"/>
+        <origin xyz="0 0 0"/>
+        <xacro:cylinder_inertia m="${omni_wheel_mass}" r="${omni_wheel_radius}" h="${omni_wheel_height}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+</robot>

@@ -1,0 +1,101 @@
+<?xml version="1.0"?>
+<!-- Copyright 2026 enric_talens. SPDX-License-Identifier: Apache-2.0
+     Base: base_footprint (floor) -> base_link, front and top covers.
+     Values from rb1_base_v3.urdf.xacro. base_link is wheel_radius - wheel_offset_z above the
+     floor (0.076 - 0.0512 = 0.0248 m). The original attached the top cover to base_footprint
+     at z = 0.243; here it hangs from base_link, so its z is 0.243 - 0.0248. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="rb1_base" params="wheel_radius wheel_offset_z">
+    <xacro:property name="base_height" value="${wheel_radius - wheel_offset_z}"/>
+
+    <link name="base_footprint"/>
+
+    <joint name="base_footprint_joint" type="fixed">
+      <origin xyz="0 0 ${base_height}" rpy="0 0 0"/>
+      <parent link="base_footprint"/>
+      <child link="base_link"/>
+    </joint>
+
+    <link name="base_link">
+      <inertial>
+        <mass value="25.0"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="0.605" ixy="0.0" ixz="0.0" iyy="0.5435" iyz="0.0" izz="0.981"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://rb1_course_description/meshes/bases/rb1_base_v3.stl"/>
+        </geometry>
+        <material name="darkgrey">
+          <color rgba="0.1 0.1 0.1 1"/>
+        </material>
+      </visual>
+    </link>
+
+    <joint name="front_cover_joint" type="fixed">
+      <origin xyz="0.220 0.0 0.004" rpy="0 0 0"/>
+      <parent link="base_link"/>
+      <child link="front_cover_link"/>
+    </joint>
+
+    <link name="front_cover_link">
+      <inertial>
+        <mass value="0.25"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="0.00007" ixy="0.0" ixz="0.0" iyy="0.00007" iyz="0.0" izz="0.0078"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://rb1_course_description/meshes/bases/rb1_front_cover_v3.stl"/>
+        </geometry>
+        <material name="black">
+          <color rgba="0.0 0.0 0.0 1"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://rb1_course_description/meshes/bases/rb1_front_cover_v3.stl"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="top_cover_joint" type="fixed">
+      <origin xyz="0.0 0.0 ${0.243 - base_height}" rpy="0 0 0"/>
+      <parent link="base_link"/>
+      <child link="top_cover_link"/>
+    </joint>
+
+    <link name="top_cover_link">
+      <inertial>
+        <mass value="0.25"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="0.00007" ixy="0.0" ixz="0.0" iyy="0.00007" iyz="0.0" izz="0.0078"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://rb1_course_description/meshes/bases/rb1_top_cover_v3.stl"/>
+        </geometry>
+        <material name="black">
+          <color rgba="0.0 0.0 0.0 1"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://rb1_course_description/meshes/bases/rb1_top_cover_v3.stl"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="base_docking_joint" type="fixed">
+      <origin xyz="0.030 0.000 0.068" rpy="0 0 0"/>
+      <parent link="front_cover_link"/>
+      <child link="base_docking_contact_link"/>
+    </joint>
+    <link name="base_docking_contact_link"/>
+  </xacro:macro>
+</robot>

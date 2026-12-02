@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<!-- SPDX-License-Identifier: Apache-2.0
+     The RB-1 body alone, to look at it: ros2 launch rb1_course_description view.launch.py -->
+<robot name="rb1" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find rb1_course_description)/urdf/rb1_body.xacro"/>
+  <xacro:rb1_body/>
+</robot>
