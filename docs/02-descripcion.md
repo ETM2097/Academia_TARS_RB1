@@ -12,7 +12,7 @@ publicado con `robot_state_publisher` y visto en RViz, primero en el portátil y
 
 1. Explora lo que te damos:
    ```bash
-   xacro ~/rb1-ros2-control-curso/rb1_course_description/urdf/rb1_body.urdf.xacro | less
+   xacro ~/Academia_TARS_RB1/rb1_course_description/urdf/rb1_body.urdf.xacro | less
    ros2 launch rb1_course_description view.launch.py
    ```
    Busca: el frame del robot (`base_footprint`), las dos ruedas motrices (`left_wheel_joint`,
@@ -45,8 +45,8 @@ En tu turno: `ros2 launch <tu_nombre>_rb1_bringup description.launch.py` (sin `g
 portátil, otra terminal:
 
 ```bash
-source ~/rb1-ros2-control-curso/entorno/entorno_robot.sh
-rviz2 -d ~/rb1-ros2-control-curso/rb1_course_description/rviz/view.rviz
+source ~/Academia_TARS_RB1/entorno/entorno_robot.sh
+rviz2 -d ~/Academia_TARS_RB1/rb1_course_description/rviz/view.rviz
 ros2 run tf2_ros tf2_echo base_footprint front_laser_link
 ```
 

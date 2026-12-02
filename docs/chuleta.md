@@ -2,8 +2,8 @@
 
 | Para | Comando |
 |---|---|
-| Entorno de trabajo | `source ~/rb1-ros2-control-curso/entorno/entorno_local.sh` |
-| Entorno para mirar el robot | `source ~/rb1-ros2-control-curso/entorno/entorno_robot.sh` |
+| Entorno de trabajo | `source ~/Academia_TARS_RB1/entorno/entorno_local.sh` |
+| Entorno para mirar el robot | `source ~/Academia_TARS_RB1/entorno/entorno_robot.sh` |
 | Crear paquete C++/config | `ros2 pkg create --build-type ament_cmake <nombre>` |
 | Crear paquete Python | `ros2 pkg create --build-type ament_python <nombre>` |
 | Compilar | `colcon build --symlink-install` y luego `source install/setup.bash` |

@@ -8,15 +8,15 @@ sudo apt install ros-jazzy-ros2-control ros-jazzy-ros2-controllers ros-jazzy-joy
                  ros-jazzy-xacro ros-jazzy-joint-state-publisher-gui
 ```
 
-Clona el repositorio del curso donde quieras (en la guía usamos `~/rb1-ros2-control-curso`).
+Clona el repositorio del curso donde quieras (en la guía usamos `~/Academia_TARS_RB1`).
 
 ## Los dos entornos
 
 Cada terminal nueva necesita **uno** de estos dos ficheros:
 
 ```bash
-source ~/rb1-ros2-control-curso/entorno/entorno_local.sh   # trabajar en tu portátil (lo normal)
-source ~/rb1-ros2-control-curso/entorno/entorno_robot.sh   # mirar el robot (RViz, topics)
+source ~/Academia_TARS_RB1/entorno/entorno_local.sh   # trabajar en tu portátil (lo normal)
+source ~/Academia_TARS_RB1/entorno/entorno_robot.sh   # mirar el robot (RViz, topics)
 ```
 
 | | `entorno_local.sh` | `entorno_robot.sh` |
@@ -31,7 +31,7 @@ no existe, o mandar órdenes al que sí existe). Por defecto, siempre `entorno_l
 Comprueba que todo está:
 
 ```bash
-source ~/rb1-ros2-control-curso/entorno/entorno_local.sh
+source ~/Academia_TARS_RB1/entorno/entorno_local.sh
 ros2 pkg list | grep -E "controller_manager|diff_drive_controller|joy$"
 ```
 

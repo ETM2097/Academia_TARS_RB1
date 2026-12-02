@@ -11,9 +11,9 @@ primer acceso al robot.
 ## Pasos (en tu portátil)
 
 ```bash
-source ~/rb1-ros2-control-curso/entorno/entorno_local.sh
+source ~/Academia_TARS_RB1/entorno/entorno_local.sh
 mkdir -p ~/ws_rb1/src && cd ~/ws_rb1/src
-ln -s ~/rb1-ros2-control-curso/rb1_course_description .     # el cuerpo del robot que te damos
+ln -s ~/Academia_TARS_RB1/rb1_course_description .     # el cuerpo del robot que te damos
 ros2 pkg create --build-type ament_cmake  --license Apache-2.0 <tu_nombre>_rb1_bringup
 ros2 pkg create --build-type ament_python --license Apache-2.0 <tu_nombre>_rb1_teleop
 ```
