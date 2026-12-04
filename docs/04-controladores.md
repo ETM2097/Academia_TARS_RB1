@@ -19,8 +19,40 @@ y ver su odometría.
    - `diff_drive_controller`: ruedas `left_wheel_joint` / `right_wheel_joint`, **radio 0.07724 m**
      y **separación 0.4336 m** (medidos en este robot), `odom_frame_id: odom`,
      `base_frame_id: base_footprint`, `enable_odom_tf: true`, `cmd_vel_timeout: 0.25` y
-     **límites de clase**: 0,5 m/s y 1,0 rad/s (aceleraciones 1,0 m/s² y 2,0 rad/s²).
+     **límites de clase**: 0,5 m/s y 1,0 rad/s en los dos sentidos; para acelerar, 1,0 m/s² y
+     2,0 rad/s²; para frenar, el doble. Van anidados así dentro de `ros__parameters`:
+     ```yaml
+     linear:
+       x:
+         max_velocity: 0.5
+         min_velocity: -0.5      # marcha atrás
+         max_acceleration: 1.0
+         max_deceleration: -2.0  # frenar, con signo negativo
+     angular:
+       z:
+         max_velocity: 1.0
+         min_velocity: -1.0
+         max_acceleration: 2.0
+         max_deceleration: -4.0
+     ```
+     Un límite se aplica en cuanto le das valor. Los `has_velocity_limits` / `has_acceleration_limits`
+     que verás en tutoriales antiguos están obsoletos: no los pongas.
    - `base_gpio_controller`: `gpios: [base]`, command `acknowledge` y las 11 state interfaces de H2.
+     Este formato apenas está documentado, así que aquí lo tienes entero:
+     ```yaml
+     base_gpio_controller:
+       ros__parameters:
+         gpios: [base]                 # el name de tu <gpio name="base"> del URDF
+         command_interfaces:
+           base:                       # una clave por cada gpio de la lista de arriba
+             interfaces: [acknowledge]
+         state_interfaces:
+           base:
+             interfaces: [estop, fault, ack_required, enabled, armed, voltage, current,
+                          inputs_node1, inputs_node2, outputs_node1, outputs_node2]
+     ```
+     Los nombres van **sin** el prefijo `base/`: el controlador lo añade él (`base/estop`), y tiene
+     que coincidir con lo que muestra `ros2 control list_hardware_interfaces`.
 2. En `bringup.launch.py`, un nodo `spawner` (paquete `controller_manager`) con los tres nombres.
    Añade a `package.xml` las dependencias de los tres controladores.
 
@@ -67,4 +99,5 @@ Con `entorno_local.sh` en todas las terminales: `bringup.launch.py use_mock:=tru
 | El `topic pub` no mueve nada y no da error | publicaste `Twist` en vez de `TwistStamped` (mira `ros2 topic info -v`) |
 | `Failed loading controller` | el tipo mal escrito en `controller_manager`, o falta el paquete del controlador |
 | Se mueve a tirones | publicas a menos de 4 Hz: salta el `cmd_vel_timeout` |
+| `base_gpio_controller` no se activa (`unable to claim` / interfaz no encontrada) | un nombre de `gpios` o de `interfaces` no coincide con el URDF, o escribiste `base/estop` en vez de `estop` |
 | Gira cuando le pides avanzar | izquierda y derecha cambiadas en `left_wheel_names`/`right_wheel_names` |

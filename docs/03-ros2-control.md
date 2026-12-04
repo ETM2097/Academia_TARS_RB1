@@ -39,11 +39,21 @@ entender qué ofrece: qué se puede mandar y qué se puede leer.
      outputs_node1 outputs_node2`.
    - Pista: `<xacro:if value="${use_mock}">` / `<xacro:unless ...>`.
    - En simulado, cada state interface empieza valiendo **NaN** salvo que le des un valor inicial.
-     Para que la base simulada parezca sana (seta 0, `enabled` y `armed` 1, `voltage` 26...), solo con
-     `use_mock`: `<state_interface name="estop"><param name="initial_value">0.0</param></state_interface>`.
+     Para que la base simulada parezca sana, solo con `use_mock`, dale a cada una su valor inicial:
+     `enabled` y `armed` **1.0**, `voltage` **26.0** y todas las demás (`estop`, `fault`,
+     `ack_required`, `current`, `inputs_*`, `outputs_*`) **0.0**. Por ejemplo:
+     `<state_interface name="estop"><param name="initial_value">0.0</param></state_interface>`.
+     Si dejas alguna en NaN, en H6 tu teleop verá una base en estado desconocido.
 2. En tu `<tu_nombre>_rb1.urdf.xacro`: dos `<xacro:arg>` (`use_mock` por defecto **`false`**:
    el destino normal es el robot; `can_interface` por defecto `can0`), incluye tu macro y llámala.
    Haz que `description.launch.py` acepte y pase esos dos argumentos a `xacro`.
+   - Pista: en la macro, `use_mock="$(arg use_mock)"`. En el launch, los argumentos van dentro del
+     mismo `Command`, cada uno con su espacio delante:
+     ```python
+     Command(['xacro ', fichero,
+              ' use_mock:=', LaunchConfiguration('use_mock'),
+              ' can_interface:=', LaunchConfiguration('can_interface')])
+     ```
 3. `config/controllers.yaml` (instálalo) con el controller manager:
    ```yaml
    controller_manager:
@@ -56,6 +66,10 @@ entender qué ofrece: qué se puede mandar y qué se puede leer.
    > el nodo sigue vivo y su error se puede leer, en vez de cerrarse.
 4. `launch/bringup.launch.py`: incluye tu `description.launch.py` pasándole `use_mock` y
    `can_interface`, y lanza `ros2_control_node` (paquete `controller_manager`) con tu YAML.
+   - **No le pases el URDF.** En Jazzy, `ros2_control_node` lo lee del topic `/robot_description`,
+     que ya publica tu `robot_state_publisher`. Muchos tutoriales (de Humble) se lo pasan como
+     parámetro `robot_description`: en Jazzy eso está obsoleto y solo da un aviso.
+   - Añade a `package.xml` `controller_manager` y `mock_components`.
 
 ## Comprobación en el portátil (opcional)
 
@@ -65,7 +79,7 @@ entender qué ofrece: qué se puede mandar y qué se puede leer.
 > `os.environ`).
 
 ```bash
-source ~/Academia_TARS_RB1/entorno/entorno_local.sh   # SIEMPRE en local para simular
+source ~/rb1-ros2-control-curso/entorno/entorno_local.sh   # SIEMPRE en local para simular
 xacro urdf/<tu_nombre>_rb1.urdf.xacro use_mock:=true | grep -A3 "<hardware>"
 ros2 launch <tu_nombre>_rb1_bringup bringup.launch.py use_mock:=true
 ros2 control list_hardware_components        # en otra terminal, también con entorno_local.sh
